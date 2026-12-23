@@ -30,18 +30,18 @@ function App(): React.JSX.Element {
       })
     }
 
-    const initStore = async () => {
+    const initStore = async (): Promise<void> => {
       const savedScore = await window.api?.store.get('score')
-      if (savedScore !== undefined) setScore(savedScore)
+      if (typeof savedScore === 'number') setScore(savedScore)
 
       const savedScale = await window.api?.store.get('activeScale')
-      if (savedScale) {
+      if (typeof savedScale === 'string') {
         setCurrentScale(savedScale)
         window.api?.setScale(savedScale)
       }
 
       const savedAnimal = await window.api?.store.get('activeAnimal')
-      if (savedAnimal) {
+      if (typeof savedAnimal === 'string') {
         window.api?.setAnimal(savedAnimal)
       }
     }
@@ -49,7 +49,6 @@ function App(): React.JSX.Element {
 
     const unsubKeystroke = window.api?.onKeystroke((data) => {
       setScore(data.count)
-      window.api?.store.set('score', data.count)
       if (rendererRef.current) {
         rendererRef.current.handleKeystroke(data.wpm)
       }
@@ -68,7 +67,7 @@ function App(): React.JSX.Element {
       setCurrentScale(scale)
     })
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e: MouseEvent): void => {
       if (!rendererRef.current || !canvasRef.current) return
       const hit = rendererRef.current.checkHit(e.clientX, e.clientY)
       if (hit !== isHovering.current) {
@@ -82,7 +81,7 @@ function App(): React.JSX.Element {
 
     window.addEventListener('mousemove', handleMouseMove)
 
-    return () => {
+    return (): void => {
       if (unsubKeystroke) unsubKeystroke()
       if (unsubAnimal) unsubAnimal()
       if (unsubScale) unsubScale()
@@ -94,13 +93,13 @@ function App(): React.JSX.Element {
     return <SettingsView />
   }
 
-  const getScoreWidth = () => {
+  const getScoreWidth = (): string => {
     if (currentScale === 'large') return 'w-[260px]'
     if (currentScale === 'medium') return 'w-[130px]'
     return 'w-[85px]'
   }
 
-  const getScoreTextSize = () => {
+  const getScoreTextSize = (): string => {
     if (currentScale === 'large') return 'text-2xl py-2 border-4'
     if (currentScale === 'medium') return 'text-lg py-1 border-2'
     return 'text-sm py-0.5 border-2'
@@ -118,7 +117,7 @@ function App(): React.JSX.Element {
           top: 0,
           left: 0,
           // Default to no-drag
-          ...({ WebkitAppRegion: 'no-drag' } as any)
+          ...({ WebkitAppRegion: 'no-drag' } as React.CSSProperties)
         }}
       />
       {/* Retro Game Score Overlay */}
@@ -135,7 +134,7 @@ function App(): React.JSX.Element {
 
 export default App
 
-function SettingsView() {
+function SettingsView(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState('settings')
   const [alwaysOnTop, setAlwaysOnTop] = useState(true)
   const [soundEffects, setSoundEffects] = useState(true)
@@ -143,42 +142,42 @@ function SettingsView() {
   const [activeScale, setActiveScale] = useState('large')
 
   useEffect(() => {
-    const loadSettings = async () => {
+    const loadSettings = async (): Promise<void> => {
       const top = await window.api?.store.get('alwaysOnTop')
-      if (top !== undefined) setAlwaysOnTop(top)
+      if (typeof top === 'boolean') setAlwaysOnTop(top)
 
       const animal = await window.api?.store.get('activeAnimal')
-      if (animal) setActiveAnimal(animal)
+      if (typeof animal === 'string') setActiveAnimal(animal)
 
       const scale = await window.api?.store.get('activeScale')
-      if (scale) setActiveScale(scale)
+      if (typeof scale === 'string') setActiveScale(scale)
     }
     loadSettings()
   }, [])
 
-  const toggleAlwaysOnTop = () => {
+  const toggleAlwaysOnTop = (): void => {
     const newVal = !alwaysOnTop
     setAlwaysOnTop(newVal)
     window.api?.setAlwaysOnTop(newVal)
     window.api?.store.set('alwaysOnTop', newVal)
   }
 
-  const changeAnimal = (animalId: string) => {
+  const changeAnimal = (animalId: string): void => {
     setActiveAnimal(animalId)
     window.api?.setAnimal(animalId)
     window.api?.store.set('activeAnimal', animalId)
   }
 
-  const changeScale = (scale: string) => {
+  const changeScale = (scale: string): void => {
     setActiveScale(scale)
     window.api?.setScale(scale)
     window.api?.store.set('activeScale', scale)
   }
 
-  const resetProgress = () => {
-    window.api?.store.set('score', 0)
-    // Needs app restart to re-init keyboard hook count easily
-    // For now we just reset the visual state slightly if we could, but a restart is safer
+  const resetProgress = (): void => {
+    if (window.confirm('Reset your keystroke score to zero? This cannot be undone.')) {
+      window.api?.resetScore()
+    }
   }
 
   return (
@@ -312,7 +311,7 @@ function SettingsView() {
                   <div>
                     <div className="font-medium text-red-400">Reset Progress</div>
                     <div className="text-sm text-gray-400">
-                      Permanently delete your WPM score and items
+                      Set your keystroke score back to zero
                     </div>
                   </div>
                   <motion.button
@@ -321,7 +320,7 @@ function SettingsView() {
                     whileTap={{ scale: 0.95 }}
                     className="bg-red-500/20 hover:bg-red-500/30 text-red-400 px-4 py-2 rounded-lg font-medium border border-red-500/50 transition-colors"
                   >
-                    Reset (Requires Restart)
+                    Reset
                   </motion.button>
                 </div>
               </div>
@@ -356,7 +355,7 @@ function SettingsView() {
   )
 }
 
-function Toggle({ active, onClick }: { active: boolean; onClick: () => void }) {
+function Toggle({ active, onClick }: { active: boolean; onClick: () => void }): React.JSX.Element {
   return (
     <div
       onClick={onClick}

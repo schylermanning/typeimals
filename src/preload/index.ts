@@ -1,49 +1,53 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
-import { ipcRenderer, IpcRendererEvent } from 'electron'
+export interface KeystrokeEvent {
+  count: number
+  wpm: number
+}
+
+type StoreValue = string | number | boolean
+
+function subscribe<T>(channel: string, callback: (value: T) => void): () => void {
+  const listener = (_event: IpcRendererEvent, value: T): void => callback(value)
+  ipcRenderer.on(channel, listener)
+  return () => {
+    ipcRenderer.removeListener(channel, listener)
+  }
+}
 
 // Custom APIs for renderer
 const api = {
-  onKeystroke: (callback: (data: { key: number; count: number; wpm: number }) => void) => {
-    const listener = (_event: IpcRendererEvent, data: any) => callback(data)
-    ipcRenderer.on('on-keystroke', listener)
-    return () => ipcRenderer.removeListener('on-keystroke', listener)
-  },
-  setIgnoreMouseEvents: (ignore: boolean, options?: { forward: boolean }) => {
+  onKeystroke: (callback: (data: KeystrokeEvent) => void) =>
+    subscribe<KeystrokeEvent>('on-keystroke', callback),
+  setIgnoreMouseEvents: (ignore: boolean, options?: { forward: boolean }): void => {
     ipcRenderer.send('set-ignore-mouse-events', ignore, options)
   },
-  setAlwaysOnTop: (isAlwaysOnTop: boolean) => {
+  setAlwaysOnTop: (isAlwaysOnTop: boolean): void => {
     ipcRenderer.send('set-always-on-top', isAlwaysOnTop)
   },
-  setAnimal: (animalId: string) => {
+  setAnimal: (animalId: string): void => {
     ipcRenderer.send('set-animal', animalId)
   },
-  setScale: (scale: string) => {
+  setScale: (scale: string): void => {
     ipcRenderer.send('set-scale', scale)
   },
-  resizeWindow: (width: number, height: number) => {
+  resizeWindow: (width: number, height: number): void => {
     ipcRenderer.send('resize-window', width, height)
   },
+  resetScore: (): void => {
+    ipcRenderer.send('reset-score')
+  },
   store: {
-    get: (key: string) => ipcRenderer.invoke('store-get', key),
-    set: (key: string, val: any) => ipcRenderer.send('store-set', key, val)
+    get: (key: string): Promise<StoreValue | undefined> => ipcRenderer.invoke('store-get', key),
+    set: (key: string, val: StoreValue): void => ipcRenderer.send('store-set', key, val)
   },
-  onSetAnimal: (callback: (animalId: string) => void) => {
-    const listener = (_event: any, value: string) => callback(value)
-    ipcRenderer.on('on-set-animal', listener)
-    return () => {
-      ipcRenderer.removeListener('on-set-animal', listener)
-    }
-  },
-  onSetScale: (callback: (scale: string) => void) => {
-    const listener = (_event: any, value: string) => callback(value)
-    ipcRenderer.on('on-set-scale', listener)
-    return () => {
-      ipcRenderer.removeListener('on-set-scale', listener)
-    }
-  }
+  onSetAnimal: (callback: (animalId: string) => void) =>
+    subscribe<string>('on-set-animal', callback),
+  onSetScale: (callback: (scale: string) => void) => subscribe<string>('on-set-scale', callback)
 }
+
+export type TypeimalsAPI = typeof api
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

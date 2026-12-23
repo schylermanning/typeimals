@@ -1,42 +1,64 @@
 import { uIOhook } from 'uiohook-napi'
 import { BrowserWindow } from 'electron'
 
+// Privacy note: this hook only counts keydown events and their timing.
+// Which key was pressed is never read, stored, or sent to the renderer.
+
+export interface KeystrokeEvent {
+  count: number
+  wpm: number
+}
+
 let isHookActive = false
 let keystrokeCount = 0
 let keyTimestamps: number[] = []
 
-export function setupKeyboardHook(mainWindow: BrowserWindow, initialCount: number = 0) {
+export function setupKeyboardHook(
+  mainWindow: BrowserWindow,
+  initialCount: number = 0,
+  onCountChange?: (count: number) => void
+): void {
   if (isHookActive) return
   keystrokeCount = initialCount
 
-  uIOhook.on('keydown', (e) => {
+  uIOhook.on('keydown', () => {
     keystrokeCount++
     const now = Date.now()
 
-    // Add to rolling buffer for WPM calculation
+    // Rolling one-minute window for the WPM estimate
     keyTimestamps.push(now)
-
-    // Remove timestamps older than 1 minute (60000 ms)
     keyTimestamps = keyTimestamps.filter((t) => now - t <= 60000)
 
-    // WPM calculation: (keystrokes per minute) / 5
-    const currentWpm = Math.round(keyTimestamps.length / 5)
+    // WPM estimate: keystrokes per minute / 5 (standard "word" length)
+    const wpm = Math.round(keyTimestamps.length / 5)
 
-    // Send keystroke event to renderer
+    onCountChange?.(keystrokeCount)
+
     if (!mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('on-keystroke', {
-        key: e.keycode,
-        count: keystrokeCount,
-        wpm: currentWpm
-      })
+      const event: KeystrokeEvent = { count: keystrokeCount, wpm }
+      mainWindow.webContents.send('on-keystroke', event)
     }
   })
 
-  uIOhook.start()
-  isHookActive = true
+  try {
+    uIOhook.start()
+    isHookActive = true
+  } catch (e) {
+    // On macOS this fails until the app is granted Accessibility permission.
+    console.error('Keyboard hook failed to start (missing Accessibility permission?)', e)
+  }
 }
 
-export function teardownKeyboardHook() {
+export function getKeystrokeCount(): number {
+  return keystrokeCount
+}
+
+export function resetKeystrokeCount(): void {
+  keystrokeCount = 0
+  keyTimestamps = []
+}
+
+export function teardownKeyboardHook(): void {
   if (isHookActive) {
     uIOhook.stop()
     isHookActive = false

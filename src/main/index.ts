@@ -3,11 +3,17 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import trayIcon from '../../resources/tray.png?asset'
-import { setupKeyboardHook, teardownKeyboardHook } from './input/keyboardHook'
+import {
+  setupKeyboardHook,
+  teardownKeyboardHook,
+  getKeystrokeCount,
+  resetKeystrokeCount
+} from './input/keyboardHook'
 import steamworks from 'steamworks.js'
 import Store from 'electron-store'
 
-const StoreClass = (Store as any).default || Store
+// electron-store is ESM-only; depending on how it is bundled the class may sit on `.default`.
+const StoreClass = (Store as unknown as { default?: typeof Store }).default ?? Store
 
 const store = new StoreClass({
   defaults: {
@@ -22,12 +28,36 @@ let tray: Tray | null = null
 let mainWindow: BrowserWindow | null = null
 let settingsWindow: BrowserWindow | null = null
 
-// Initialize Steamworks (AppID 480 is Spacewar for testing)
-try {
-  steamworks.init(480)
-  console.log('Steamworks initialized successfully')
-} catch (e) {
-  console.error('Steamworks failed to initialize (is Steam running?)', e)
+// Steam integration is opt-in: set TYPEIMALS_STEAM_APP_ID to enable it.
+// (480 is Valve's public "Spacewar" test app ID.)
+const steamAppId = Number(process.env['TYPEIMALS_STEAM_APP_ID'])
+if (steamAppId) {
+  try {
+    steamworks.init(steamAppId)
+    console.log(`Steamworks initialized with app ID ${steamAppId}`)
+  } catch (e) {
+    console.error('Steamworks failed to initialize (is Steam running?)', e)
+  }
+}
+
+// Persist the score at most every few seconds instead of on every keystroke.
+const SCORE_SAVE_INTERVAL_MS = 5000
+let scoreSaveTimer: NodeJS.Timeout | null = null
+
+function scheduleScoreSave(): void {
+  if (scoreSaveTimer) return
+  scoreSaveTimer = setTimeout(() => {
+    scoreSaveTimer = null
+    store.set('score', getKeystrokeCount())
+  }, SCORE_SAVE_INTERVAL_MS)
+}
+
+function flushScoreSave(): void {
+  if (scoreSaveTimer) {
+    clearTimeout(scoreSaveTimer)
+    scoreSaveTimer = null
+  }
+  store.set('score', getKeystrokeCount())
 }
 
 function createWindow(): void {
@@ -106,7 +136,7 @@ function createSettingsWindow(): void {
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
   // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+  electronApp.setAppUserModelId('com.typeimals.app')
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
@@ -114,9 +144,6 @@ app.whenReady().then(() => {
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
-
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
 
   ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
     const win = BrowserWindow.fromWebContents(event.sender)
@@ -157,6 +184,14 @@ app.whenReady().then(() => {
     store.set(key, val)
   })
 
+  ipcMain.on('reset-score', () => {
+    resetKeystrokeCount()
+    flushScoreSave()
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('on-keystroke', { count: 0, wpm: 0 })
+    }
+  })
+
   createWindow()
 
   // Request accessibility permissions on macOS
@@ -180,7 +215,7 @@ app.whenReady().then(() => {
   // Setup keyboard hook globally, but pass the main window so it can send events
   if (mainWindow) {
     const initialScore = (store.get('score') as number) || 0
-    setupKeyboardHook(mainWindow, initialScore)
+    setupKeyboardHook(mainWindow, initialScore, scheduleScoreSave)
   }
 
   app.on('activate', function () {
@@ -201,7 +236,5 @@ app.on('window-all-closed', () => {
 
 app.on('will-quit', () => {
   teardownKeyboardHook()
+  flushScoreSave()
 })
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.

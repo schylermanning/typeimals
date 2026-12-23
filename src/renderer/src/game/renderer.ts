@@ -47,7 +47,7 @@ export class GameRenderer {
     requestAnimationFrame(() => this.render())
   }
 
-  private loadSprites(animalId: string = 'dog') {
+  private loadSprites(animalId: string = 'dog'): void {
     const img = new Image()
     img.src = new URL(`../assets/animals/${animalId}/spritesheet.png`, import.meta.url).href
     img.onload = () => {
@@ -56,16 +56,16 @@ export class GameRenderer {
     }
   }
 
-  public setAnimal(animalId: string) {
+  public setAnimal(animalId: string): void {
     this.loadSprites(animalId)
   }
 
-  public setScale(scale: string) {
+  public setScale(scale: string): void {
     this.scale = scale
     this.updateDimensions()
   }
 
-  private updateDimensions() {
+  private updateDimensions(): void {
     if (!this.spriteImage || this.spriteImage.width === 0) return
 
     let targetWidth = 300
@@ -82,7 +82,7 @@ export class GameRenderer {
     }
   }
 
-  public handleKeystroke(wpm: number) {
+  public handleKeystroke(wpm: number): void {
     this.wpm = wpm
     this.lastStateChange = Date.now()
 
@@ -93,7 +93,7 @@ export class GameRenderer {
     }
   }
 
-  private resize() {
+  private resize(): void {
     this.canvas.width = window.innerWidth
     this.canvas.height = window.innerHeight
   }
@@ -109,7 +109,7 @@ export class GameRenderer {
     return dist < 60
   }
 
-  private updateState() {
+  private updateState(): void {
     const timeSinceLastKey = Date.now() - this.lastStateChange
 
     // Decay state if not typing
@@ -142,7 +142,7 @@ export class GameRenderer {
     }
   }
 
-  private render() {
+  private render(): void {
     this.updateState()
 
     const { width, height } = this.canvas

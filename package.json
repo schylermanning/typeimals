@@ -1,10 +1,15 @@
 {
   "name": "typeimals",
   "version": "1.0.0",
-  "description": "Typeimals - Your desktop typing companion",
+  "private": true,
+  "description": "A desktop pet that types along with you",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "Schyler Manning",
+  "homepage": "https://github.com/schylermanning/typeimals",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/schylermanning/typeimals.git"
+  },
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
