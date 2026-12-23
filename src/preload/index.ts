@@ -6,6 +6,12 @@ export interface KeystrokeEvent {
   wpm: number
 }
 
+export interface PermissionStatus {
+  granted: boolean
+  hookActive: boolean
+  platform: string
+}
+
 type StoreValue = string | number | boolean
 
 function subscribe<T>(channel: string, callback: (value: T) => void): () => void {
@@ -38,6 +44,15 @@ const api = {
   resetScore: (): void => {
     ipcRenderer.send('reset-score')
   },
+  getPermissionStatus: (): Promise<PermissionStatus> => ipcRenderer.invoke('permission-status'),
+  openAccessibilitySettings: (): void => {
+    ipcRenderer.send('open-accessibility-settings')
+  },
+  relaunch: (): void => {
+    ipcRenderer.send('relaunch-app')
+  },
+  onPermissionChange: (callback: (status: PermissionStatus) => void) =>
+    subscribe<PermissionStatus>('on-permission-change', callback),
   store: {
     get: (key: string): Promise<StoreValue | undefined> => ipcRenderer.invoke('store-get', key),
     set: (key: string, val: StoreValue): void => ipcRenderer.send('store-set', key, val)

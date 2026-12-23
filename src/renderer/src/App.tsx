@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { GameRenderer } from './game/renderer'
+import { ANIMALS, DEFAULT_ANIMAL, spriteUrl } from './game/animals'
+import { PermissionCard } from './components/PermissionCard'
 import logoUrl from './assets/logo.jpg'
 
 function App(): React.JSX.Element {
@@ -138,7 +140,7 @@ function SettingsView(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState('settings')
   const [alwaysOnTop, setAlwaysOnTop] = useState(true)
   const [soundEffects, setSoundEffects] = useState(true)
-  const [activeAnimal, setActiveAnimal] = useState('dog')
+  const [activeAnimal, setActiveAnimal] = useState<string>(DEFAULT_ANIMAL)
   const [activeScale, setActiveScale] = useState('large')
 
   useEffect(() => {
@@ -214,6 +216,7 @@ function SettingsView(): React.JSX.Element {
 
       {/* Content Area */}
       <div className="z-10 flex-1 p-6 overflow-y-auto">
+        <PermissionCard />
         <AnimatePresence mode="wait">
           {activeTab === 'settings' && (
             <motion.div
@@ -228,24 +231,32 @@ function SettingsView(): React.JSX.Element {
                   Customization
                 </h3>
 
-                <div className="flex items-center justify-between py-2">
-                  <div>
+                <div className="py-2">
+                  <div className="mb-3">
                     <div className="font-medium text-white">Active Animal</div>
                     <div className="text-sm text-gray-400">Choose your typing companion</div>
                   </div>
-                  <div className="flex bg-black/40 rounded-lg p-1">
-                    <button
-                      onClick={() => changeAnimal('dog')}
-                      className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${activeAnimal === 'dog' ? 'bg-pink-500 text-white' : 'text-gray-400 hover:text-white'}`}
-                    >
-                      Dog
-                    </button>
-                    <button
-                      onClick={() => changeAnimal('racoon')}
-                      className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${activeAnimal === 'racoon' ? 'bg-pink-500 text-white' : 'text-gray-400 hover:text-white'}`}
-                    >
-                      Raccoon
-                    </button>
+                  <div className="grid grid-cols-6 gap-2">
+                    {ANIMALS.map((animal) => (
+                      <button
+                        key={animal.id}
+                        onClick={() => changeAnimal(animal.id)}
+                        aria-pressed={activeAnimal === animal.id}
+                        className={`flex flex-col items-center gap-1 rounded-xl p-2 text-xs font-medium transition-colors ${activeAnimal === animal.id ? 'bg-pink-500/30 ring-2 ring-pink-500 text-white' : 'bg-black/30 text-gray-400 hover:text-white hover:bg-black/50'}`}
+                      >
+                        <span
+                          aria-hidden
+                          className="block w-14 h-14"
+                          style={{
+                            backgroundImage: `url(${spriteUrl(animal.id)})`,
+                            backgroundSize: '400% 100%',
+                            backgroundPosition: '0 0',
+                            backgroundRepeat: 'no-repeat'
+                          }}
+                        />
+                        {animal.name}
+                      </button>
+                    ))}
                   </div>
                 </div>
 

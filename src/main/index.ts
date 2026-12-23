@@ -7,7 +7,8 @@ import {
   setupKeyboardHook,
   teardownKeyboardHook,
   getKeystrokeCount,
-  resetKeystrokeCount
+  resetKeystrokeCount,
+  isKeyboardHookActive
 } from './input/keyboardHook'
 import steamworks from 'steamworks.js'
 import Store from 'electron-store'
@@ -23,6 +24,9 @@ const store = new StoreClass({
     alwaysOnTop: true
   }
 })
+
+// The raccoon's id was misspelled "racoon" in early builds.
+if (store.get('activeAnimal') === 'racoon') store.set('activeAnimal', 'raccoon')
 
 let tray: Tray | null = null
 let mainWindow: BrowserWindow | null = null
@@ -100,13 +104,15 @@ function createWindow(): void {
 
 function createSettingsWindow(): void {
   if (settingsWindow) {
+    settingsWindow.show()
     settingsWindow.focus()
     return
   }
 
   settingsWindow = new BrowserWindow({
-    width: 600,
-    height: 500,
+    width: 640,
+    height: 720,
+    title: 'Typeimals',
     show: false,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
@@ -129,6 +135,77 @@ function createSettingsWindow(): void {
   } else {
     settingsWindow.loadFile(join(__dirname, '../renderer/index.html'), { hash: 'settings' })
   }
+}
+
+// ---- Keyboard access (macOS Accessibility permission) ----
+
+const ACCESSIBILITY_SETTINGS_URL =
+  'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility'
+
+let permissionPoll: NodeJS.Timeout | null = null
+
+function hasKeyboardAccess(): boolean {
+  if (process.platform !== 'darwin') return true
+  return systemPreferences.isTrustedAccessibilityClient(false)
+}
+
+function permissionStatus(): { granted: boolean; hookActive: boolean; platform: string } {
+  return {
+    granted: hasKeyboardAccess(),
+    hookActive: isKeyboardHookActive(),
+    platform: process.platform
+  }
+}
+
+function broadcastPermissionStatus(): void {
+  const status = permissionStatus()
+  for (const win of BrowserWindow.getAllWindows()) {
+    win.webContents.send('on-permission-change', status)
+  }
+  updateTrayMenu()
+}
+
+function startKeyboardHook(): void {
+  if (!mainWindow || isKeyboardHookActive()) return
+  const initialScore = (store.get('score') as number) || 0
+  setupKeyboardHook(mainWindow, initialScore, scheduleScoreSave)
+}
+
+// Start the hook now if we can; otherwise show the onboarding screen and
+// keep checking until the user grants access, then start without a restart.
+function ensureKeyboardAccess(): void {
+  if (hasKeyboardAccess()) {
+    startKeyboardHook()
+    broadcastPermissionStatus()
+    return
+  }
+
+  createSettingsWindow()
+  if (permissionPoll) return
+  permissionPoll = setInterval(() => {
+    if (!hasKeyboardAccess()) return
+    if (permissionPoll) clearInterval(permissionPoll)
+    permissionPoll = null
+    startKeyboardHook()
+    broadcastPermissionStatus()
+  }, 1500)
+}
+
+function updateTrayMenu(): void {
+  if (!tray) return
+  const needsAccess = !isKeyboardHookActive()
+  const contextMenu = Menu.buildFromTemplate([
+    ...(needsAccess
+      ? [
+          { label: 'Keyboard access needed…', click: () => createSettingsWindow() },
+          { type: 'separator' as const }
+        ]
+      : []),
+    { label: 'Settings', click: () => createSettingsWindow() },
+    { type: 'separator' },
+    { label: 'Quit', click: () => app.quit() }
+  ])
+  tray.setContextMenu(contextMenu)
 }
 
 // This method will be called when Electron has finished
@@ -192,31 +269,29 @@ app.whenReady().then(() => {
     }
   })
 
-  createWindow()
+  ipcMain.handle('permission-status', () => permissionStatus())
 
-  // Request accessibility permissions on macOS
-  if (process.platform === 'darwin') {
-    const isTrusted = systemPreferences.isTrustedAccessibilityClient(true)
-    if (!isTrusted) {
-      console.log('Accessibility permissions not granted yet.')
-    }
-  }
+  ipcMain.on('open-accessibility-settings', () => {
+    if (process.platform !== 'darwin') return
+    // Passing true adds Typeimals to the Accessibility list (and shows the
+    // system prompt the first time); then jump straight to that pane.
+    systemPreferences.isTrustedAccessibilityClient(true)
+    shell.openExternal(ACCESSIBILITY_SETTINGS_URL)
+  })
+
+  ipcMain.on('relaunch-app', () => {
+    app.relaunch()
+    app.quit()
+  })
+
+  createWindow()
 
   // Setup system tray
   tray = new Tray(trayIcon)
-  const contextMenu = Menu.buildFromTemplate([
-    { label: 'Settings', click: () => createSettingsWindow() },
-    { type: 'separator' },
-    { label: 'Quit', click: () => app.quit() }
-  ])
   tray.setToolTip('Typeimals')
-  tray.setContextMenu(contextMenu)
+  updateTrayMenu()
 
-  // Setup keyboard hook globally, but pass the main window so it can send events
-  if (mainWindow) {
-    const initialScore = (store.get('score') as number) || 0
-    setupKeyboardHook(mainWindow, initialScore, scheduleScoreSave)
-  }
+  ensureKeyboardAccess()
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the

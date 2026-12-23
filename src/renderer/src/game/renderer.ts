@@ -1,3 +1,5 @@
+import { DEFAULT_ANIMAL, spriteUrl } from './animals'
+
 // Types of states the animal can be in based on typing speed/activity
 export enum AnimationState {
   IDLE = 0,
@@ -26,6 +28,10 @@ export class GameRenderer {
   private lastTypingFrameSwitch: number = 0
   private onDimensionsChange?: (width: number, height: number) => void
 
+  // Where the pet was last drawn, and a copy of the sprite for hit testing
+  private drawRect: { x: number; y: number; w: number; h: number } | null = null
+  private hitCanvas: HTMLCanvasElement | null = null
+
   constructor(
     canvas: HTMLCanvasElement,
     onDimensionsChange?: (width: number, height: number) => void
@@ -47,11 +53,12 @@ export class GameRenderer {
     requestAnimationFrame(() => this.render())
   }
 
-  private loadSprites(animalId: string = 'dog'): void {
+  private loadSprites(animalId: string = DEFAULT_ANIMAL): void {
     const img = new Image()
-    img.src = new URL(`../assets/animals/${animalId}/spritesheet.png`, import.meta.url).href
+    img.src = spriteUrl(animalId)
     img.onload = () => {
       this.spriteImage = img
+      this.hitCanvas = null
       this.updateDimensions()
     }
   }
@@ -98,15 +105,25 @@ export class GameRenderer {
     this.canvas.height = window.innerHeight
   }
 
+  // True when (x, y) is over a non-transparent pixel of the pet as drawn.
   public checkHit(x: number, y: number): boolean {
-    const { width, height } = this.canvas
-    const petCenterX = width / 2
-    const petCenterY = height - 150
+    const r = this.drawRect
+    if (!this.spriteImage || !r) return false
+    if (x < r.x || y < r.y || x >= r.x + r.w || y >= r.y + r.h) return false
 
-    // Very simple distance check for the pet body radius (50)
-    // We pad it a bit so it's easier to grab
-    const dist = Math.sqrt(Math.pow(x - petCenterX, 2) + Math.pow(y - petCenterY, 2))
-    return dist < 60
+    if (!this.hitCanvas) {
+      this.hitCanvas = document.createElement('canvas')
+      this.hitCanvas.width = this.spriteImage.width
+      this.hitCanvas.height = this.spriteImage.height
+      this.hitCanvas
+        .getContext('2d', { willReadFrequently: true })
+        ?.drawImage(this.spriteImage, 0, 0)
+    }
+    const frameWidth = this.spriteImage.width / this.frames
+    const sx = Math.floor(this.currentFrame * frameWidth + ((x - r.x) / r.w) * frameWidth)
+    const sy = Math.floor(((y - r.y) / r.h) * this.spriteImage.height)
+    const alpha = this.hitCanvas.getContext('2d')?.getImageData(sx, sy, 1, 1).data[3] ?? 0
+    return alpha > 32
   }
 
   private updateState(): void {
@@ -164,6 +181,8 @@ export class GameRenderer {
 
       let drawX = (width - targetWidth) / 2
       let drawY = 0 // Draw exactly at the top of the canvas since window perfectly hugs it
+
+      this.drawRect = { x: drawX, y: drawY, w: targetWidth, h: targetHeight }
 
       // Add shake effect for aggressive typing
       if (this.state === AnimationState.AGGRESSIVE) {
