@@ -125,6 +125,7 @@ function App(): React.JSX.Element {
       {/* Retro Game Score Overlay */}
       <div className={`relative flex pointer-events-none z-50 ${getScoreWidth()}`}>
         <div
+          data-testid="score"
           className={`w-full bg-black/90 border-[#ffb347] rounded-md shadow-[0_0_15px_rgba(255,179,71,0.5)] text-[#ffb347] font-mono text-center tracking-widest font-black ${getScoreTextSize()}`}
         >
           {score.toString().padStart(8, '0')}
@@ -139,7 +140,6 @@ export default App
 function SettingsView(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState('settings')
   const [alwaysOnTop, setAlwaysOnTop] = useState(true)
-  const [soundEffects, setSoundEffects] = useState(true)
   const [activeAnimal, setActiveAnimal] = useState<string>(DEFAULT_ANIMAL)
   const [activeScale, setActiveScale] = useState('large')
 
@@ -300,17 +300,7 @@ function SettingsView(): React.JSX.Element {
                       Keep the pet visible above other windows
                     </div>
                   </div>
-                  <Toggle active={alwaysOnTop} onClick={toggleAlwaysOnTop} />
-                </div>
-
-                <div className="flex items-center justify-between py-3 border-t border-white/5">
-                  <div>
-                    <div className="font-medium text-white">Sound Effects</div>
-                    <div className="text-sm text-gray-400">
-                      Play typing sounds and notifications
-                    </div>
-                  </div>
-                  <Toggle active={soundEffects} onClick={() => setSoundEffects(!soundEffects)} />
+                  <Toggle label="Always on top" active={alwaysOnTop} onClick={toggleAlwaysOnTop} />
                 </div>
               </div>
 
@@ -366,9 +356,21 @@ function SettingsView(): React.JSX.Element {
   )
 }
 
-function Toggle({ active, onClick }: { active: boolean; onClick: () => void }): React.JSX.Element {
+function Toggle({
+  label,
+  active,
+  onClick
+}: {
+  label: string
+  active: boolean
+  onClick: () => void
+}): React.JSX.Element {
   return (
-    <div
+    <button
+      type="button"
+      role="switch"
+      aria-checked={active}
+      aria-label={label}
       onClick={onClick}
       className={`w-12 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${active ? 'bg-pink-500' : 'bg-gray-700'}`}
     >
@@ -378,6 +380,6 @@ function Toggle({ active, onClick }: { active: boolean; onClick: () => void }): 
         animate={{ x: active ? 24 : 0 }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       />
-    </div>
+    </button>
   )
 }

@@ -1,5 +1,6 @@
 import { uIOhook } from 'uiohook-napi'
 import { BrowserWindow } from 'electron'
+import { WpmTracker } from './wpm'
 
 // Privacy note: this hook only counts keydown events and their timing.
 // Which key was pressed is never read, stored, or sent to the renderer.
@@ -12,38 +13,37 @@ export interface KeystrokeEvent {
 let isHookActive = false
 let listenerAttached = false
 let keystrokeCount = 0
-let keyTimestamps: number[] = []
+let target: BrowserWindow | null = null
+let onCountChange: ((count: number) => void) | undefined
+const wpmTracker = new WpmTracker()
 
-export function setupKeyboardHook(
-  mainWindow: BrowserWindow,
-  initialCount: number = 0,
-  onCountChange?: (count: number) => void
-): boolean {
+/** Set where keystroke events go and the starting score. Does not start listening. */
+export function initKeystrokes(
+  window: BrowserWindow,
+  initialCount: number,
+  onChange?: (count: number) => void
+): void {
+  target = window
+  keystrokeCount = initialCount
+  onCountChange = onChange
+}
+
+/** Count one keystroke and tell the pet window. Called by the OS hook (and by e2e tests). */
+export function recordKeystroke(now: number = Date.now()): KeystrokeEvent {
+  keystrokeCount++
+  const event: KeystrokeEvent = { count: keystrokeCount, wpm: wpmTracker.record(now) }
+  onCountChange?.(keystrokeCount)
+  if (target && !target.isDestroyed()) target.webContents.send('on-keystroke', event)
+  return event
+}
+
+/** Start the global keyboard listener. Returns false if the OS refused (no permission). */
+export function startKeyboardHook(): boolean {
   if (isHookActive) return true
-  if (!listenerAttached) keystrokeCount = initialCount
-
   if (!listenerAttached) {
     listenerAttached = true
-    uIOhook.on('keydown', () => {
-      keystrokeCount++
-      const now = Date.now()
-
-      // Rolling one-minute window for the WPM estimate
-      keyTimestamps.push(now)
-      keyTimestamps = keyTimestamps.filter((t) => now - t <= 60000)
-
-      // WPM estimate: keystrokes per minute / 5 (standard "word" length)
-      const wpm = Math.round(keyTimestamps.length / 5)
-
-      onCountChange?.(keystrokeCount)
-
-      if (!mainWindow.isDestroyed()) {
-        const event: KeystrokeEvent = { count: keystrokeCount, wpm }
-        mainWindow.webContents.send('on-keystroke', event)
-      }
-    })
+    uIOhook.on('keydown', () => recordKeystroke())
   }
-
   try {
     uIOhook.start()
     isHookActive = true
@@ -64,7 +64,7 @@ export function getKeystrokeCount(): number {
 
 export function resetKeystrokeCount(): void {
   keystrokeCount = 0
-  keyTimestamps = []
+  wpmTracker.reset()
 }
 
 export function teardownKeyboardHook(): void {

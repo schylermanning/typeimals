@@ -1,10 +1,12 @@
-import { app, shell, BrowserWindow, ipcMain, Tray, Menu, systemPreferences } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, Tray, Menu, screen, systemPreferences } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import trayIcon from '../../resources/tray.png?asset'
 import {
-  setupKeyboardHook,
+  initKeystrokes,
+  recordKeystroke,
+  startKeyboardHook,
   teardownKeyboardHook,
   getKeystrokeCount,
   resetKeystrokeCount,
@@ -16,7 +18,15 @@ import Store from 'electron-store'
 // electron-store is ESM-only; depending on how it is bundled the class may sit on `.default`.
 const StoreClass = (Store as unknown as { default?: typeof Store }).default ?? Store
 
-const store = new StoreClass({
+interface Settings {
+  score: number
+  activeScale: string
+  activeAnimal: string
+  alwaysOnTop: boolean
+  petPosition?: { x: number; y: number }
+}
+
+const store = new StoreClass<Settings>({
   defaults: {
     score: 0,
     activeScale: 'large',
@@ -24,6 +34,24 @@ const store = new StoreClass({
     alwaysOnTop: true
   }
 })
+
+// Settings the renderer is allowed to read and change, with a check for each value.
+const RENDERER_SETTINGS: Record<string, (value: unknown) => boolean> = {
+  activeScale: (v) => v === 'small' || v === 'medium' || v === 'large',
+  activeAnimal: (v) => typeof v === 'string' && /^[a-z]{1,32}$/.test(v),
+  alwaysOnTop: (v) => typeof v === 'boolean'
+}
+const RENDERER_READABLE = new Set([...Object.keys(RENDERER_SETTINGS), 'score'])
+
+// Use the saved pet position only if it is still on a connected display.
+function savedPetPosition(): { x: number; y: number } | undefined {
+  const pos = store.get('petPosition')
+  if (!pos) return undefined
+  const onScreen = screen.getAllDisplays().some(({ workArea: a }) => {
+    return pos.x >= a.x && pos.y >= a.y && pos.x < a.x + a.width && pos.y < a.y + a.height
+  })
+  return onScreen ? pos : undefined
+}
 
 // The raccoon's id was misspelled "racoon" in early builds.
 if (store.get('activeAnimal') === 'racoon') store.set('activeAnimal', 'raccoon')
@@ -69,6 +97,7 @@ function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 350,
     height: 450,
+    ...savedPetPosition(),
     show: false,
     autoHideMenuBar: true,
     transparent: true,
@@ -86,6 +115,12 @@ function createWindow(): void {
 
   mainWindow?.on('ready-to-show', () => {
     mainWindow?.show()
+  })
+
+  mainWindow?.on('moved', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return
+    const [x, y] = mainWindow.getPosition()
+    store.set('petPosition', { x, y })
   })
 
   mainWindow?.webContents.setWindowOpenHandler((details) => {
@@ -163,12 +198,6 @@ function broadcastPermissionStatus(): void {
     win.webContents.send('on-permission-change', status)
   }
   updateTrayMenu()
-}
-
-function startKeyboardHook(): void {
-  if (!mainWindow || isKeyboardHookActive()) return
-  const initialScore = (store.get('score') as number) || 0
-  setupKeyboardHook(mainWindow, initialScore, scheduleScoreSave)
 }
 
 // Start the hook now if we can; otherwise show the onboarding screen and
@@ -253,11 +282,16 @@ app.whenReady().then(() => {
     }
   })
 
-  ipcMain.handle('store-get', (_event, key) => {
-    return store.get(key)
+  ipcMain.handle('store-get', (_event, key: string) => {
+    return RENDERER_READABLE.has(key) ? store.get(key as keyof Settings) : undefined
   })
 
-  ipcMain.on('store-set', (_event, key, val) => {
+  ipcMain.on('store-set', (_event, key: string, val: unknown) => {
+    const isValid = RENDERER_SETTINGS[key]
+    if (!isValid || !isValid(val)) {
+      console.warn(`Ignored invalid setting from renderer: ${key}`)
+      return
+    }
     store.set(key, val)
   })
 
@@ -285,6 +319,18 @@ app.whenReady().then(() => {
   })
 
   createWindow()
+  if (mainWindow) initKeystrokes(mainWindow, store.get('score') || 0, scheduleScoreSave)
+
+  // End-to-end tests drive the app through this instead of real key presses.
+  if (process.env['TYPEIMALS_E2E'] === '1') {
+    ;(globalThis as Record<string, unknown>).__typeimalsTest = {
+      recordKeystroke,
+      getKeystrokeCount,
+      flushScoreSave,
+      openSettings: createSettingsWindow,
+      store
+    }
+  }
 
   // Setup system tray
   tray = new Tray(trayIcon)
