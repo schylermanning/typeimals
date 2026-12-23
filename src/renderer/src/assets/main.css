@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: transparent;
+    overflow: hidden;
+    user-select: none;
+    margin: 0;
+    padding: 0;
+    color: white;
+    font-family: sans-serif;
+  }
+}
