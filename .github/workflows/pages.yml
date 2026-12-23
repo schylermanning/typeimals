@@ -1,11 +1,9 @@
 name: Deploy site
 
-# Manual for now. Once GitHub Pages is turned on for the repository
-# (Settings > Pages > Source: GitHub Actions), add a push trigger:
-#   push:
-#     branches: [main]
-#     paths: [site/**, docs/images/**]
 on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'docs/images/**', 'scripts/build-site.sh']
   workflow_dispatch:
 
 permissions:

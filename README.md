@@ -39,7 +39,7 @@ The keyboard code is short and lives in [`src/main/input/keyboardHook.ts`](src/m
 
 ## Install the beta
 
-Typeimals is in **public beta**. Download it from the [releases page](https://github.com/schylermanning/typeimals/releases/latest).
+Typeimals is in **public beta**. Download it from the [releases page](https://github.com/schylermanning/typeimals/releases).
 
 - **macOS:** download the `.dmg` for your Mac (`arm64` for Apple silicon, `x64` for Intel) and drag Typeimals into Applications. If macOS says it can't check the app for malware, open _System Settings → Privacy & Security_ and click **Open Anyway** (once per version). Then turn on Typeimals under **Accessibility** when asked.
 - **Windows:** run the `-setup.exe`. If SmartScreen appears, click **More info → Run anyway**.
