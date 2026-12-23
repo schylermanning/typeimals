@@ -15,7 +15,7 @@
 - **Types when you type.** A global keyboard listener ([`uiohook-napi`](https://github.com/SnosMe/uiohook-napi)) notices keystrokes in every app.
 - **Four animation states:** idle, starting, typing, and aggressive typing (above roughly 60 WPM, with a screen shake).
 - **Lifetime score:** an LED-style counter of every keystroke you have made, saved between launches.
-- **Pick your pet:** dog or raccoon for now, in small, medium, or large.
+- **Pick your pet:** bear, cat, dog, fish, hedgehog, or raccoon, in small, medium, or large.
 - **Stays out of the way:** a transparent, frameless window that clicks pass through. Drag the pet to move it, and choose whether it stays on top of other windows.
 - **Tray menu:** settings, a short tutorial, and quit live in the system tray / menu bar.
 
@@ -33,8 +33,8 @@ The keyboard code is short and lives in [`src/main/input/keyboardHook.ts`](src/m
 
 ### Prerequisites
 
-- Node.js 20.19 or newer (or 22.12+), and npm
-- **macOS:** the app needs **Accessibility** permission to see keystrokes. The first launch opens the prompt; enable it in _System Settings → Privacy & Security → Accessibility_, then restart the app. In development the permission is granted to the Electron binary (or your terminal), not to "Typeimals".
+- Node.js 22.12 or newer, and npm
+- **macOS:** the app needs **Accessibility** permission to see keystrokes. If it is missing, the settings window opens with a button that takes you to _System Settings → Privacy & Security → Accessibility_; turn Typeimals on and the pet starts typing, no restart needed. In development the permission is granted to the Electron binary (or your terminal), not to "Typeimals".
 
 ### Run it
 
@@ -78,7 +78,14 @@ Each animal is one PNG in `src/renderer/src/assets/animals/<name>/spritesheet.pn
 3. Typing
 4. Aggressive typing
 
-Keep the head and keyboard in the same place in every frame so the animation does not jitter. Early concept sketches for more animals are in [`mockups/`](mockups/).
+Keep the head and keyboard in the same place in every frame so the animation does not jitter. Then add the animal to [`src/renderer/src/game/animals.ts`](src/renderer/src/game/animals.ts).
+
+The current sheets are generated from the concept art in [`mockups/`](mockups/) (the 2×2 typing grid in each image):
+
+```bash
+python3 -m pip install pillow numpy
+python3 scripts/make_spritesheets.py
+```
 
 ### Steam (optional)
 
@@ -98,4 +105,5 @@ The project is not open to contributions yet. Once it is, the [roadmap](ROADMAP.
 
 ## License
 
-Not chosen yet. Until a license is added, all rights are reserved.
+- **Code:** [MIT](LICENSE).
+- **Artwork** (sprites, logo, icons and mockups): [CC BY-NC 4.0](LICENSE-ART.md). The characters are based on Schyler Manning's original drawings; the final images were generated from those drawings with AI image tools.

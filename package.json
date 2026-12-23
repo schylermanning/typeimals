@@ -5,10 +5,14 @@
   "description": "A desktop pet that types along with you",
   "main": "./out/main/index.js",
   "author": "Schyler Manning",
+  "license": "MIT",
   "homepage": "https://github.com/schylermanning/typeimals",
   "repository": {
     "type": "git",
     "url": "https://github.com/schylermanning/typeimals.git"
+  },
+  "engines": {
+    "node": ">=22.12"
   },
   "scripts": {
     "format": "prettier --write .",
@@ -28,8 +32,8 @@
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
-    "electron-store": "^11.0.2",
-    "framer-motion": "^13.1.1",
+    "electron-store": "^12.0.0",
+    "framer-motion": "^15.0.3",
     "steamworks.js": "^0.4.0",
     "uiohook-napi": "^1.5.5"
   },
@@ -37,15 +41,15 @@
     "@electron-toolkit/eslint-config-prettier": "^3.0.0",
     "@electron-toolkit/eslint-config-ts": "^3.1.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "^22.19.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.1.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.5.4",
-    "electron": "^39.2.6",
-    "electron-builder": "^26.0.12",
-    "electron-vite": "^5.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
     "eslint": "^9.39.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
@@ -54,8 +58,8 @@
     "prettier": "^3.7.4",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^7.2.6"
+    "vite": "^8.4.5"
   }
 }
