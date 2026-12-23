@@ -14,7 +14,7 @@
 
 The animals are based on **original artwork by Schyler Manning**.
 
-> **Status:** early prototype. It runs on macOS and should run on Windows and Linux, but there are no releases yet. See the [roadmap](ROADMAP.md) for what is planned.
+> **Status:** early prototype. It runs on macOS and should run on Windows and Linux, but there are no releases yet. See the [roadmap](ROADMAP.md) and [issues](https://github.com/schylermanning/typeimals/issues) for what is planned.
 
 ## Features
 
@@ -117,7 +117,7 @@ TYPEIMALS_STEAM_APP_ID=480 npm run dev   # 480 is Valve's public test app
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The [roadmap](ROADMAP.md) is the best place to find something to pick up.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Open work is tracked in [GitHub issues](https://github.com/schylermanning/typeimals/issues); [good first issues](https://github.com/schylermanning/typeimals/labels/good%20first%20issue) are a nice place to start.
 
 ## License
 

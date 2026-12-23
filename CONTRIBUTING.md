@@ -25,7 +25,7 @@ CI runs the same checks on every pull request.
 
 ## Good places to start
 
-The [roadmap](ROADMAP.md) lists open work. Bugs and small polish items are the easiest way in.
+Open work is tracked in [GitHub issues](https://github.com/schylermanning/typeimals/issues). Bugs and small polish items are the easiest way in.
 
 ## Artwork
 
