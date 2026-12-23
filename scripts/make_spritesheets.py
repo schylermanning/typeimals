@@ -16,6 +16,9 @@ lines them up on the keyboard, and writes for every animal:
                                             .../3-typing.png
                                             .../4-aggressive.png
 
+A pose can be replaced by putting a cell-sized image at
+mockups/edits/<id>-<frame>.png (see make_dog_aggressive.py).
+
 Every frame of every animal has the same size, with the keyboard in the same
 place, so frames can be swapped without any offsets.
 
@@ -110,8 +113,11 @@ def main() -> None:
         if src.size != (872, 1024):
             raise SystemExit(f"{filename}: expected 872x1024, got {src.size}")
         frames[animal] = []
-        for box in CELLS:
-            f = cut_out(src.crop(box))
+        for i, box in enumerate(CELLS):
+            # A hand-made replacement for one pose, e.g. mockups/edits/dog-4-aggressive.png
+            edit = MOCKUPS / "edits" / f"{animal}-{FRAME_NAMES[i]}.png"
+            cell = Image.open(edit) if edit.exists() else src.crop(box)
+            f = cut_out(cell)
             cx, by, (x0, y0, x1, _) = anchor(f)
             frames[animal].append((f, cx, by, (x0, y0, x1, by)))
             left = max(left, cx - x0)
