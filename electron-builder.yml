@@ -33,6 +33,7 @@ mac:
 dmg:
   artifactName: ${productName}-${version}-${arch}.${ext}
 linux:
+  maintainer: Schyler Manning <1022747+schylermanning@users.noreply.github.com>
   target:
     - AppImage
     - deb

@@ -49,7 +49,7 @@ Beta builds aren't signed with an Apple Developer ID yet, which is why the extra
 
 ## Releasing
 
-Push a tag such as `v0.1.0-beta.1`. The [release workflow](.github/workflows/release.yml) builds every platform and attaches the files to a **draft** GitHub Release, which goes public only when you publish it. Mac builds are ad-hoc signed unless these repository secrets are set, in which case they are signed and notarised: `MAC_CERTIFICATE_P12_BASE64`, `MAC_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`.
+Push a tag such as `v0.1.0-beta.1`. The [release workflow](.github/workflows/release.yml) builds every platform and attaches the files to a **draft** GitHub Release, which goes public only when you publish it. Mac builds are ad-hoc signed until the Apple signing secrets are set; see [docs/signing.md](docs/signing.md).
 
 ## Getting started
 
