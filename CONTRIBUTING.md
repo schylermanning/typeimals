@@ -1,5 +1,7 @@
 # Contributing to Typeimals
 
+Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
 Thanks for your interest! Typeimals is a small hobby project, so issues and pull requests are
 welcome, but replies may take a little while.
 

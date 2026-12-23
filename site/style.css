@@ -181,3 +181,24 @@ footer {
   font-size: 0.9rem;
   padding: 24px 20px 48px;
 }
+
+.install {
+  text-align: left;
+  max-width: 640px;
+  margin-inline: auto;
+}
+.install h2 {
+  text-align: center;
+}
+.install h3 {
+  margin: 1.5rem 0 0.5rem;
+}
+.install ol {
+  padding-left: 1.25rem;
+  line-height: 1.6;
+}
+.install code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 0 0.3em;
+  border-radius: 4px;
+}

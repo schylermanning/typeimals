@@ -1,0 +1,72 @@
+name: Release
+
+# Push a tag like v0.1.0-beta.1 to build every platform and attach the files to
+# a DRAFT GitHub Release. Nothing is public until someone publishes the draft.
+# Run it by hand (Actions → Release → Run workflow) to build without releasing;
+# the files are then kept as workflow artifacts.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: mac
+          - os: windows-latest
+            platform: win
+          - os: ubuntu-latest
+            platform: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - if: matrix.platform == 'linux'
+        # The keyboard hook (uiohook-napi) is built from source on Linux and needs X11 headers
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxtst-dev libxt-dev libxinerama-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libxkbfile-dev libxrandr-dev libxfixes-dev libxi-dev
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx electron-vite build
+
+      - name: Build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # macOS signing and notarisation. Leave these secrets unset for
+          # ad-hoc signed builds (testers then use "Open Anyway" once).
+          CSC_LINK: ${{ secrets.MAC_CERTIFICATE_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          publish=never
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then publish=always; fi
+          extra=()
+          if [[ "${{ matrix.platform }}" == mac && -z "$CSC_LINK" ]]; then
+            echo "No signing certificate: building ad-hoc signed"
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            extra=(-c.mac.identity=-)
+          fi
+          npx electron-builder --${{ matrix.platform }} --publish "$publish" "${extra[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: typeimals-${{ matrix.platform }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.exe
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: ignore

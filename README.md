@@ -37,6 +37,20 @@ To react to your typing it has to hear about key presses from your whole system 
 
 The keyboard code is short and lives in [`src/main/input/keyboardHook.ts`](src/main/input/keyboardHook.ts) if you would like to check.
 
+## Install the beta
+
+Typeimals is in **public beta**. Download it from the [releases page](https://github.com/schylermanning/typeimals/releases/latest).
+
+- **macOS:** download the `.dmg` for your Mac (`arm64` for Apple silicon, `x64` for Intel) and drag Typeimals into Applications. If macOS says it can't check the app for malware, open _System Settings → Privacy & Security_ and click **Open Anyway** (once per version). Then turn on Typeimals under **Accessibility** when asked.
+- **Windows:** run the `-setup.exe`. If SmartScreen appears, click **More info → Run anyway**.
+- **Linux:** run the `.AppImage` or install the `.deb` (X11 session needed).
+
+Beta builds aren't signed with an Apple Developer ID yet, which is why the extra macOS step is needed.
+
+## Releasing
+
+Push a tag such as `v0.1.0-beta.1`. The [release workflow](.github/workflows/release.yml) builds every platform and attaches the files to a **draft** GitHub Release, which goes public only when you publish it. Mac builds are ad-hoc signed unless these repository secrets are set, in which case they are signed and notarised: `MAC_CERTIFICATE_P12_BASE64`, `MAC_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`.
+
 ## Getting started
 
 ### Prerequisites
@@ -117,7 +131,7 @@ TYPEIMALS_STEAM_APP_ID=480 npm run dev   # 480 is Valve's public test app
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Open work is tracked in [GitHub issues](https://github.com/schylermanning/typeimals/issues); [good first issues](https://github.com/schylermanning/typeimals/labels/good%20first%20issue) are a nice place to start.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Open work is tracked in [GitHub issues](https://github.com/schylermanning/typeimals/issues); [good first issues](https://github.com/schylermanning/typeimals/labels/good%20first%20issue) are a nice place to start.
 
 ## License
 

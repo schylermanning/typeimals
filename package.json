@@ -1,6 +1,6 @@
 {
   "name": "typeimals",
-  "version": "1.0.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "description": "A desktop pet that types along with you",
   "main": "./out/main/index.js",

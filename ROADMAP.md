@@ -8,7 +8,7 @@ The prototype is solid: six animals with four poses each, three sizes, a lifetim
 
 ## Milestones
 
-- **[Public launch](https://github.com/schylermanning/typeimals/milestone/1):** a code of conduct, the GitHub Pages site, signed builds and a first downloadable release.
+- **[Public launch](https://github.com/schylermanning/typeimals/milestone/1):** the GitHub Pages site, signed builds and a first downloadable release.
 - **[1.0](https://github.com/schylermanning/typeimals/milestone/2):** cleaner sprites, multi-monitor checks, and the core gameplay from the design brief: unlocks, layered accessories, moods, sounds and a stats view, plus opt-in auto-updates.
 - **Later** (no milestone yet): a Steam release, content packs for community-made animals, and localisation.
 
