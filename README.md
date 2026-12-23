@@ -4,9 +4,15 @@
   <p><em>A desktop pet that types along with you.</em></p>
 </div>
 
+<p align="center">
+  <img src="docs/images/typeimals.gif" alt="Six Typeimals, a bear, cat, dog, fish, hedgehog and raccoon, typing on little keyboards" width="760" />
+</p>
+
 ---
 
 **Typeimals** puts a small hand-drawn animal on your desktop with its own little keyboard. Whenever you type, in any app, it types too. Type fast enough and it starts pounding the keys. Every keystroke adds to a retro arcade-style score.
+
+The animals are based on **original artwork by Schyler Manning**.
 
 > **Status:** early prototype. It runs on macOS and should run on Windows and Linux, but there are no releases yet. See the [roadmap](ROADMAP.md) for what is planned.
 
@@ -57,11 +63,13 @@ Builds land in `dist/`. They are not code-signed yet, so macOS and Windows will 
 
 ### Other scripts
 
-| Command             | What it does                       |
-| ------------------- | ---------------------------------- |
-| `npm run lint`      | ESLint                             |
-| `npm run typecheck` | TypeScript checks for main and web |
-| `npm run format`    | Prettier                           |
+| Command             | What it does                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run lint`      | ESLint                                                                                              |
+| `npm run typecheck` | TypeScript checks for main and web                                                                  |
+| `npm run format`    | Prettier                                                                                            |
+| `npm test`          | Unit tests (Vitest)                                                                                 |
+| `npm run test:e2e`  | Builds and launches the real app with Playwright to test every animal, animation, setting and reset |
 
 ## How it works
 
@@ -78,14 +86,17 @@ Each animal is one PNG in `src/renderer/src/assets/animals/<name>/spritesheet.pn
 3. Typing
 4. Aggressive typing
 
+![All six animals in their four frames](docs/images/sprite-grid.png)
+
 The same four frames are also saved one per file in `animals/<name>/frames/` (`1-idle.png`, `2-starting.png`, `3-typing.png`, `4-aggressive.png`). Every frame of every animal is 316×318 px with the keyboard in the same spot.
 
 Keep the head and keyboard in the same place in every frame so the animation does not jitter. Then add the animal to [`src/renderer/src/game/animals.ts`](src/renderer/src/game/animals.ts).
 
-The current sheets are generated from the concept art in [`mockups/`](mockups/) (the 2×2 typing grid in each image):
+The current sheets are generated from the concept art in [`mockups/`](mockups/), which is based on Schyler Manning's original drawings (the 2×2 typing grid in each image is used). A single pose can be replaced by dropping a cell-sized image in `mockups/edits/`; the dog's aggressive pose is built this way by `scripts/make_dog_aggressive.py`.
 
 ```bash
 python3 -m pip install pillow numpy
+python3 scripts/make_dog_aggressive.py
 python3 scripts/make_spritesheets.py
 ```
 
@@ -103,9 +114,9 @@ TYPEIMALS_STEAM_APP_ID=480 npm run dev   # 480 is Valve's public test app
 
 ## Contributing
 
-The project is not open to contributions yet. Once it is, the [roadmap](ROADMAP.md) is the best place to find something to pick up.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The [roadmap](ROADMAP.md) is the best place to find something to pick up.
 
 ## License
 
 - **Code:** [MIT](LICENSE).
-- **Artwork** (sprites, logo, icons and mockups): [CC BY-NC 4.0](LICENSE-ART.md). The characters are based on Schyler Manning's original drawings; the final images were generated from those drawings with AI image tools.
+- **Artwork** (sprites, logo, icons and mockups): [CC BY-NC 4.0](LICENSE-ART.md). The characters are based on Schyler Manning's original artwork; the final images were generated from those drawings with AI image tools.
