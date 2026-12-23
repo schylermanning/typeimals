@@ -40,7 +40,7 @@ The keyboard code is short and lives in [`src/main/input/keyboardHook.ts`](src/m
 ### Prerequisites
 
 - Node.js 22.12 or newer, and npm
-- **Linux:** X11 development headers for the keyboard hook, e.g. on Debian/Ubuntu `sudo apt install libx11-dev libxtst-dev libxt-dev libxinerama-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libxkbfile-dev`
+- **Linux:** X11 development headers for the keyboard hook, e.g. on Debian/Ubuntu `sudo apt install libx11-dev libxtst-dev libxt-dev libxinerama-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libxkbfile-dev libxrandr-dev libxfixes-dev libxi-dev`
 - **macOS:** the app needs **Accessibility** permission to see keystrokes. If it is missing, the settings window opens with a button that takes you to _System Settings → Privacy & Security → Accessibility_; turn Typeimals on and the pet starts typing, no restart needed. In development the permission is granted to the Electron binary (or your terminal), not to "Typeimals".
 
 ### Run it
