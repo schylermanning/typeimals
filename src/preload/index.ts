@@ -5,7 +5,7 @@ import { ipcRenderer, IpcRendererEvent } from 'electron'
 
 // Custom APIs for renderer
 const api = {
-  onKeystroke: (callback: (data: { key: number, count: number, wpm: number }) => void) => {
+  onKeystroke: (callback: (data: { key: number; count: number; wpm: number }) => void) => {
     const listener = (_event: IpcRendererEvent, data: any) => callback(data)
     ipcRenderer.on('on-keystroke', listener)
     return () => ipcRenderer.removeListener('on-keystroke', listener)

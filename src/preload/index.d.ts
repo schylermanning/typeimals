@@ -4,7 +4,9 @@ declare global {
   interface Window {
     electron: ElectronAPI
     api: {
-      onKeystroke: (callback: (data: { key: number, count: number, wpm: number }) => void) => () => void
+      onKeystroke: (
+        callback: (data: { key: number; count: number; wpm: number }) => void
+      ) => () => void
       setIgnoreMouseEvents: (ignore: boolean, options?: { forward: boolean }) => void
       setAlwaysOnTop: (isAlwaysOnTop: boolean) => void
       setAnimal: (animalId: string) => void

@@ -7,7 +7,7 @@ import { setupKeyboardHook, teardownKeyboardHook } from './input/keyboardHook'
 import steamworks from 'steamworks.js'
 import Store from 'electron-store'
 
-const StoreClass = (Store as any).default || Store;
+const StoreClass = (Store as any).default || Store
 
 const store = new StoreClass({
   defaults: {
@@ -18,9 +18,9 @@ const store = new StoreClass({
   }
 })
 
-let tray: Tray | null = null;
-let mainWindow: BrowserWindow | null = null;
-let settingsWindow: BrowserWindow | null = null;
+let tray: Tray | null = null
+let mainWindow: BrowserWindow | null = null
+let settingsWindow: BrowserWindow | null = null
 
 // Initialize Steamworks (AppID 480 is Spacewar for testing)
 try {
@@ -161,9 +161,9 @@ app.whenReady().then(() => {
 
   // Request accessibility permissions on macOS
   if (process.platform === 'darwin') {
-    const isTrusted = systemPreferences.isTrustedAccessibilityClient(true);
+    const isTrusted = systemPreferences.isTrustedAccessibilityClient(true)
     if (!isTrusted) {
-      console.log('Accessibility permissions not granted yet.');
+      console.log('Accessibility permissions not granted yet.')
     }
   }
 
@@ -179,7 +179,7 @@ app.whenReady().then(() => {
 
   // Setup keyboard hook globally, but pass the main window so it can send events
   if (mainWindow) {
-    const initialScore = (store.get('score') as number) || 0;
+    const initialScore = (store.get('score') as number) || 0
     setupKeyboardHook(mainWindow, initialScore)
   }
 

@@ -14,38 +14,38 @@ function App(): React.JSX.Element {
   const isSettings = window.location.hash === '#settings'
 
   useEffect(() => {
-    if (isSettings) return; // Don't run game on settings page
+    if (isSettings) return // Don't run game on settings page
 
     if (canvasRef.current && !rendererRef.current) {
       rendererRef.current = new GameRenderer(canvasRef.current, (targetWidth, targetHeight) => {
-        let scoreHeight = 70; // large (targetWidth === 300)
-        if (targetWidth === 150) scoreHeight = 45;
-        if (targetWidth === 100) scoreHeight = 35;
+        let scoreHeight = 70 // large (targetWidth === 300)
+        if (targetWidth === 150) scoreHeight = 45
+        if (targetWidth === 100) scoreHeight = 35
 
         // Window width needs a little padding so we don't clip effects
-        const winWidth = targetWidth + 40;
-        const winHeight = Math.ceil(targetHeight + scoreHeight);
+        const winWidth = targetWidth + 40
+        const winHeight = Math.ceil(targetHeight + scoreHeight)
 
-        window.api?.resizeWindow(winWidth, winHeight);
+        window.api?.resizeWindow(winWidth, winHeight)
       })
     }
 
     const initStore = async () => {
-      const savedScore = await window.api?.store.get('score');
-      if (savedScore !== undefined) setScore(savedScore);
+      const savedScore = await window.api?.store.get('score')
+      if (savedScore !== undefined) setScore(savedScore)
 
-      const savedScale = await window.api?.store.get('activeScale');
+      const savedScale = await window.api?.store.get('activeScale')
       if (savedScale) {
-        setCurrentScale(savedScale);
-        window.api?.setScale(savedScale);
+        setCurrentScale(savedScale)
+        window.api?.setScale(savedScale)
       }
 
-      const savedAnimal = await window.api?.store.get('activeAnimal');
+      const savedAnimal = await window.api?.store.get('activeAnimal')
       if (savedAnimal) {
-        window.api?.setAnimal(savedAnimal);
+        window.api?.setAnimal(savedAnimal)
       }
     }
-    initStore();
+    initStore()
 
     const unsubKeystroke = window.api?.onKeystroke((data) => {
       setScore(data.count)
@@ -69,7 +69,7 @@ function App(): React.JSX.Element {
     })
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (!rendererRef.current || !canvasRef.current) return;
+      if (!rendererRef.current || !canvasRef.current) return
       const hit = rendererRef.current.checkHit(e.clientX, e.clientY)
       if (hit !== isHovering.current) {
         isHovering.current = hit
@@ -123,7 +123,9 @@ function App(): React.JSX.Element {
       />
       {/* Retro Game Score Overlay */}
       <div className={`relative flex pointer-events-none z-50 ${getScoreWidth()}`}>
-        <div className={`w-full bg-black/90 border-[#ffb347] rounded-md shadow-[0_0_15px_rgba(255,179,71,0.5)] text-[#ffb347] font-mono text-center tracking-widest font-black ${getScoreTextSize()}`}>
+        <div
+          className={`w-full bg-black/90 border-[#ffb347] rounded-md shadow-[0_0_15px_rgba(255,179,71,0.5)] text-[#ffb347] font-mono text-center tracking-widest font-black ${getScoreTextSize()}`}
+        >
           {score.toString().padStart(8, '0')}
         </div>
       </div>
@@ -144,10 +146,10 @@ function SettingsView() {
     const loadSettings = async () => {
       const top = await window.api?.store.get('alwaysOnTop')
       if (top !== undefined) setAlwaysOnTop(top)
-      
+
       const animal = await window.api?.store.get('activeAnimal')
       if (animal) setActiveAnimal(animal)
-      
+
       const scale = await window.api?.store.get('activeScale')
       if (scale) setActiveScale(scale)
     }
@@ -183,11 +185,18 @@ function SettingsView() {
     <div className="w-screen h-screen bg-[#0f0f13] text-gray-100 flex flex-col font-sans relative overflow-hidden">
       {/* Background Orbs for Glassmorphism */}
       <div className="absolute top-[-100px] left-[-100px] w-96 h-96 bg-purple-600 rounded-full mix-blend-screen filter blur-[100px] opacity-30 animate-pulse"></div>
-      <div className="absolute bottom-[-100px] right-[-100px] w-96 h-96 bg-pink-600 rounded-full mix-blend-screen filter blur-[100px] opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
+      <div
+        className="absolute bottom-[-100px] right-[-100px] w-96 h-96 bg-pink-600 rounded-full mix-blend-screen filter blur-[100px] opacity-30 animate-pulse"
+        style={{ animationDelay: '2s' }}
+      ></div>
 
       {/* Header Tabs with Logo */}
       <div className="z-10 w-full px-6 pt-6 pb-2 flex flex-col items-center gap-4 border-b border-white/10 bg-black/20">
-        <img src={logoUrl} alt="Typeimals Logo" className="h-32 w-auto drop-shadow-2xl rounded-2xl object-contain mt-2" />
+        <img
+          src={logoUrl}
+          alt="Typeimals Logo"
+          className="h-32 w-auto drop-shadow-2xl rounded-2xl object-contain mt-2"
+        />
         <div className="flex gap-6 w-full justify-center">
           <button
             onClick={() => setActiveTab('settings')}
@@ -216,7 +225,9 @@ function SettingsView() {
               className="space-y-6"
             >
               <div className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10 shadow-xl">
-                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Customization</h3>
+                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                  Customization
+                </h3>
 
                 <div className="flex items-center justify-between py-2">
                   <div>
@@ -268,12 +279,16 @@ function SettingsView() {
               </div>
 
               <div className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10 shadow-xl">
-                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Application</h3>
+                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                  Application
+                </h3>
 
                 <div className="flex items-center justify-between py-3">
                   <div>
                     <div className="font-medium text-white">Always on Top</div>
-                    <div className="text-sm text-gray-400">Keep the pet visible above other windows</div>
+                    <div className="text-sm text-gray-400">
+                      Keep the pet visible above other windows
+                    </div>
                   </div>
                   <Toggle active={alwaysOnTop} onClick={toggleAlwaysOnTop} />
                 </div>
@@ -281,18 +296,24 @@ function SettingsView() {
                 <div className="flex items-center justify-between py-3 border-t border-white/5">
                   <div>
                     <div className="font-medium text-white">Sound Effects</div>
-                    <div className="text-sm text-gray-400">Play typing sounds and notifications</div>
+                    <div className="text-sm text-gray-400">
+                      Play typing sounds and notifications
+                    </div>
                   </div>
                   <Toggle active={soundEffects} onClick={() => setSoundEffects(!soundEffects)} />
                 </div>
               </div>
 
               <div className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10 shadow-xl">
-                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Danger Zone</h3>
+                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                  Danger Zone
+                </h3>
                 <div className="flex items-center justify-between py-2">
                   <div>
                     <div className="font-medium text-red-400">Reset Progress</div>
-                    <div className="text-sm text-gray-400">Permanently delete your WPM score and items</div>
+                    <div className="text-sm text-gray-400">
+                      Permanently delete your WPM score and items
+                    </div>
                   </div>
                   <motion.button
                     onClick={resetProgress}
@@ -315,9 +336,12 @@ function SettingsView() {
               exit={{ opacity: 0, y: -10 }}
               className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10 shadow-xl"
             >
-              <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent mb-4">How to Play</h2>
+              <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent mb-4">
+                How to Play
+              </h2>
               <p className="text-gray-300 leading-relaxed mb-4">
-                Typeimals lives on your screen while you work. As you type in any application across your computer, your pet types along with you!
+                Typeimals lives on your screen while you work. As you type in any application across
+                your computer, your pet types along with you!
               </p>
               <ul className="list-disc list-inside text-gray-300 space-y-2">
                 <li>Every keystroke earns you points.</li>
@@ -332,7 +356,7 @@ function SettingsView() {
   )
 }
 
-function Toggle({ active, onClick }: { active: boolean, onClick: () => void }) {
+function Toggle({ active, onClick }: { active: boolean; onClick: () => void }) {
   return (
     <div
       onClick={onClick}
@@ -342,7 +366,7 @@ function Toggle({ active, onClick }: { active: boolean, onClick: () => void }) {
         layout
         className="w-4 h-4 bg-white rounded-full shadow-sm"
         animate={{ x: active ? 24 : 0 }}
-        transition={{ type: "spring", stiffness: 500, damping: 30 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       />
     </div>
   )
