@@ -8,8 +8,16 @@ Each mockup has four "sitting" poses on top and four typing poses in a
     bottom-left: typing   bottom-right: fast (aggressive) typing
 
 This script cuts out those four typing poses, removes the paper background,
-lines them up on the keyboard, and writes one 4-frame PNG per animal to
-src/renderer/src/assets/animals/<id>/spritesheet.png.
+lines them up on the keyboard, and writes for every animal:
+
+    src/renderer/src/assets/animals/<id>/spritesheet.png   all four frames side by side
+    src/renderer/src/assets/animals/<id>/frames/1-idle.png
+                                            .../2-starting.png
+                                            .../3-typing.png
+                                            .../4-aggressive.png
+
+Every frame of every animal has the same size, with the keyboard in the same
+place, so frames can be swapped without any offsets.
 
 Requires Pillow and NumPy:  python3 -m pip install pillow numpy
 Usage:                     python3 scripts/make_spritesheets.py
@@ -31,7 +39,7 @@ ANIMALS = {
     "dog": "dog.jpeg",
     "fish": "fish.jpeg",
     "hedgehog": "hedgehog.jpeg",
-    "raccoon": "racoon.jpeg",
+    "raccoon": "raccoon.jpeg",
 }
 
 # Typing grid cells in the 872x1024 mockups: (left, top, right, bottom)
@@ -44,6 +52,8 @@ CELLS = [
 
 STROKE_DELTA = 28  # how much darker than the paper a pixel must be to count as a line
 PAD = 12  # transparent margin around each frame
+
+FRAME_NAMES = ["1-idle", "2-starting", "3-typing", "4-aggressive"]
 
 
 def cut_out(cell: Image.Image) -> Image.Image:
@@ -114,13 +124,15 @@ def main() -> None:
     print(f"frame size {fw}x{fh}")
 
     for animal, items in frames.items():
+        out_dir = OUT / animal
+        frames_dir = out_dir / "frames"
+        frames_dir.mkdir(parents=True, exist_ok=True)
         sheet = Image.new("RGBA", (fw * len(items), fh), (0, 0, 0, 0))
         for i, (f, cx, by, _) in enumerate(items):
-            ox = i * fw + fw // 2 - cx
-            oy = fh - PAD - by
-            sheet.alpha_composite(f, (ox, oy))
-        out_dir = OUT / animal
-        out_dir.mkdir(parents=True, exist_ok=True)
+            frame = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+            frame.alpha_composite(f, (fw // 2 - cx, fh - PAD - by))
+            frame.save(frames_dir / f"{FRAME_NAMES[i]}.png", optimize=True)
+            sheet.alpha_composite(frame, (i * fw, 0))
         sheet.save(out_dir / "spritesheet.png", optimize=True)
         print(f"wrote {out_dir.relative_to(ROOT)}/spritesheet.png")
 

@@ -78,6 +78,8 @@ Each animal is one PNG in `src/renderer/src/assets/animals/<name>/spritesheet.pn
 3. Typing
 4. Aggressive typing
 
+The same four frames are also saved one per file in `animals/<name>/frames/` (`1-idle.png`, `2-starting.png`, `3-typing.png`, `4-aggressive.png`). Every frame of every animal is 316×318 px with the keyboard in the same spot.
+
 Keep the head and keyboard in the same place in every frame so the animation does not jitter. Then add the animal to [`src/renderer/src/game/animals.ts`](src/renderer/src/game/animals.ts).
 
 The current sheets are generated from the concept art in [`mockups/`](mockups/) (the 2×2 typing grid in each image):
