@@ -348,6 +348,14 @@ function SettingsView(): React.JSX.Element {
                 <li>Typing faster (higher WPM) triggers aggressive typing animations.</li>
                 <li>You can drag your pet around by clicking on its body.</li>
               </ul>
+              <h3 className="text-lg font-semibold text-white mt-6 mb-2">
+                Your typing stays private
+              </h3>
+              <p className="text-gray-300 leading-relaxed">
+                Typeimals never records, saves or sends what you type. Each key press only adds one
+                to your score and sets your typing speed; which key it was is ignored. The app has
+                no tracking and never connects to the internet.
+              </p>
             </motion.div>
           )}
         </AnimatePresence>

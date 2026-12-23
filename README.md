@@ -27,11 +27,13 @@ The animals are based on **original artwork by Schyler Manning**.
 
 ## Privacy
 
-Typeimals needs to see keyboard events from your whole system, so it is worth being clear about what it does with them:
+**Typeimals never records, saves or sends what you type.**
 
-- It only **counts** key presses and their timing. It never reads which key you pressed, and never records what you type.
+To react to your typing it has to hear about key presses from your whole system (on macOS that is what the Accessibility permission is for), so here is exactly what happens to them:
+
+- Each time the operating system reports a key press, Typeimals adds one to a counter and notes the time, to work out your typing speed. It ignores which key it was. Nothing about the key is kept, logged or passed on, and the pet window only ever receives the count and the speed (an automated test checks this).
 - The only things saved are your score and settings, in a local file managed by [`electron-store`](https://github.com/sindresorhus/electron-store).
-- Typeimals makes **no network requests**. (Optional Steam integration is off unless you turn it on, see below.)
+- Typeimals has no analytics or tracking and makes **no network requests**. (Optional Steam integration is off unless you turn it on, see below.)
 
 The keyboard code is short and lives in [`src/main/input/keyboardHook.ts`](src/main/input/keyboardHook.ts) if you would like to check.
 
@@ -41,7 +43,7 @@ The keyboard code is short and lives in [`src/main/input/keyboardHook.ts`](src/m
 
 - Node.js 22.12 or newer, and npm
 - **Linux:** X11 development headers for the keyboard hook, e.g. on Debian/Ubuntu `sudo apt install libx11-dev libxtst-dev libxt-dev libxinerama-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libxkbfile-dev libxrandr-dev libxfixes-dev libxi-dev`
-- **macOS:** the app needs **Accessibility** permission to see keystrokes. If it is missing, the settings window opens with a button that takes you to _System Settings → Privacy & Security → Accessibility_; turn Typeimals on and the pet starts typing, no restart needed. In development the permission is granted to the Electron binary (or your terminal), not to "Typeimals".
+- **macOS:** the app needs **Accessibility** permission to see keystrokes. If it is missing, the settings window opens with a button that takes you to _System Settings → Privacy & Security → Accessibility_; turn Typeimals on and the pet starts typing, no restart needed. When you run it from source (`npm run dev` or `npm start`), macOS lists it as **Electron** (or as your terminal), so turn that switch on instead. After you rebuild the packaged app, an old Typeimals switch can stay on without working: remove it with the minus button and add the new copy.
 
 ### Run it
 

@@ -10,6 +10,8 @@ export interface PermissionStatus {
   granted: boolean
   hookActive: boolean
   platform: string
+  /** True when running from the source folder rather than a packaged app. */
+  fromSource: boolean
 }
 
 type StoreValue = string | number | boolean

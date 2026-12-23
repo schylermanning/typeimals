@@ -46,17 +46,27 @@ export function PermissionCard(): React.JSX.Element | null {
   return (
     <Card title="Let Typeimals see your typing">
       <p>
-        To type along with you, your pet needs macOS <strong>Accessibility</strong> access. It only
-        counts key presses. It never sees which keys you press, and nothing leaves your computer.
+        To type along with you, your pet needs macOS <strong>Accessibility</strong> access, the only
+        way macOS lets an app notice typing in other apps.
+      </p>
+      <p className="text-sm text-gray-300">
+        <strong>We never record what you type.</strong> Typeimals ignores which key you pressed,
+        keeps only a running count and your typing speed, and never connects to the internet.
       </p>
       <ol className="list-decimal list-inside space-y-1 text-gray-300">
         <li>Click the button below to open System Settings.</li>
         <li>
-          Turn on the switch next to <strong>Typeimals</strong>
-          {import.meta.env.DEV ? ' (or Electron, while developing)' : ''}.
+          Turn on the switch next to <strong>{status.fromSource ? 'Electron' : 'Typeimals'}</strong>
+          {status.fromSource
+            ? '. You are running Typeimals from its source folder, so macOS lists it as Electron (or as the terminal you started it from).'
+            : '.'}
         </li>
         <li>Come back here. Your pet starts typing as soon as access is on.</li>
       </ol>
+      <p className="text-sm text-gray-400">
+        Switch already on? It may belong to an older copy of the app. Select it, remove it with the
+        minus button, then click the button below again to add this copy.
+      </p>
       <div className="flex items-center gap-3">
         <button
           className={primaryButton}

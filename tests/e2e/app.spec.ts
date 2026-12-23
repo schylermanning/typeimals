@@ -37,10 +37,21 @@ test('shows keyboard-access help only while the listener is not running', async 
   if (status.platform === 'darwin' && !status.trusted) {
     await expect(card).toContainText('Let Typeimals see your typing')
     await expect(card.getByRole('button', { name: 'Open System Settings' })).toBeVisible()
+    // Tests run the app from source, so the card must point at the Electron switch.
+    await expect(card).toContainText('Turn on the switch next to Electron')
+    await expect(card).toContainText('We never record what you type')
   } else {
     await settings.waitForTimeout(500)
     await expect(settings.getByText('Let Typeimals see your typing')).toHaveCount(0)
   }
+})
+
+test('tells you in the tutorial that typing is never recorded', async () => {
+  l = await launch()
+  const settings = await openSettings(l)
+  await settings.getByRole('button', { name: 'Tutorial' }).click()
+  await expect(settings.getByText('Your typing stays private')).toBeVisible()
+  await expect(settings.getByText(/never records, saves or sends what you type/)).toBeVisible()
 })
 
 test('animates through starting, typing, aggressive and back to idle', async () => {

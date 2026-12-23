@@ -56,6 +56,8 @@ function savedPetPosition(): { x: number; y: number } | undefined {
 // The raccoon's id was misspelled "racoon" in early builds.
 if (store.get('activeAnimal') === 'racoon') store.set('activeAnimal', 'raccoon')
 
+app.setName('Typeimals')
+
 let tray: Tray | null = null
 let mainWindow: BrowserWindow | null = null
 let settingsWindow: BrowserWindow | null = null
@@ -184,11 +186,19 @@ function hasKeyboardAccess(): boolean {
   return systemPreferences.isTrustedAccessibilityClient(false)
 }
 
-function permissionStatus(): { granted: boolean; hookActive: boolean; platform: string } {
+function permissionStatus(): {
+  granted: boolean
+  hookActive: boolean
+  platform: string
+  fromSource: boolean
+} {
   return {
     granted: hasKeyboardAccess(),
     hookActive: isKeyboardHookActive(),
-    platform: process.platform
+    platform: process.platform,
+    // Run from the source folder (npm run dev / npm start), macOS sees the app
+    // as "Electron", so the permission switch to turn on is Electron's, not Typeimals'.
+    fromSource: !app.isPackaged
   }
 }
 
@@ -317,6 +327,10 @@ app.whenReady().then(() => {
     app.relaunch()
     app.quit()
   })
+
+  // When run from source the app is the stock Electron binary, so give it
+  // Typeimals' name and Dock icon. A packaged build gets both from its bundle.
+  if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(icon)
 
   createWindow()
   if (mainWindow) initKeystrokes(mainWindow, store.get('score') || 0, scheduleScoreSave)
